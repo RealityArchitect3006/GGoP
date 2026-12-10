@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greatest Game of Probability</title>
+<style>
+:root{--fs:16px;--bg:#0c0d0f;--pn:#1b1d21;--pn2:#26292f;--ln:#3a3e46;--tx:#e8eaed;--mu:#9aa0a8;--rd:#e5322d;--gd:#d4af37;--ok:#3ecf72}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Bahnschrift","Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+p,li,td,label,textarea,.opt,.bt{font-size:var(--fs);line-height:1.55}
+h1,h2,h3{font-family:"Impact","Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.06em;font-weight:400}
+button{font:inherit;cursor:pointer}
+.scr{position:fixed;inset:0;display:none;overflow:auto;padding:16px;background:radial-gradient(ellipse at top,#23262c,#0c0d0f 70%)}
+.scr.on{display:flex;flex-direction:column;align-items:center}
+.btn{background:linear-gradient(#3a3e46,#202328);color:var(--tx);border:1px solid #5a5f69;border-bottom:3px solid var(--rd);padding:12px 26px;border-radius:4px;font-size:16px;font-weight:700;letter-spacing:.12em;transition:.2s;box-shadow:0 0 0 rgba(229,50,45,0)}
+.btn:hover:not(:disabled){box-shadow:0 0 16px rgba(229,50,45,.55);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:8px 16px;font-size:14px}
+.panel{background:linear-gradient(160deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:8px;padding:18px 22px;width:100%;max-width:860px;box-shadow:0 10px 40px #000a,inset 0 1px #fff1}
+.warn{color:var(--rd);font-size:clamp(28px,6vw,46px);text-shadow:0 0 18px var(--rd);animation:pulse 1s infinite}
+h2{font-size:clamp(20px,4vw,30px);margin-bottom:10px}
+.gold{color:var(--gd)}
+/* MENU / DOOR */
+#menu{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+background:repeating-linear-gradient(90deg,#00000055 0 2px,transparent 2px 120px),linear-gradient(#34373d,#1a1c20 60%,#101114);
+border-bottom:14px solid #111;box-shadow:inset 0 -6px 0 var(--rd),0 10px 40px #000;transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
+#menu.open{transform:translateY(-105%)}
+#menu.gone{visibility:hidden}
+#menu::before{content:"";position:absolute;inset:14px;border:2px solid #4a4e57;border-radius:6px;pointer-events:none}
+.title{font-family:"Impact","Arial Black",sans-serif;text-align:center;font-size:clamp(34px,8.5vw,92px);line-height:1;letter-spacing:.08em;
+background:linear-gradient(#fff,#9ea4ad 50%,#4b5058 52%,#c9ced5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(229,50,45,.5));margin-top:-4vh}
+.title small{display:block;font-size:.34em;letter-spacing:.5em;-webkit-text-fill-color:var(--rd);margin-bottom:8px}
+.mbtns{display:flex;flex-direction:column;gap:14px;width:min(280px,80vw)}
+.lamp{position:absolute;top:26px;width:26px;height:26px;border-radius:50%;background:#400;box-shadow:0 0 0 4px #222}
+.lamp.l{left:30px}.lamp.r{right:80px}
+body.alarm .lamp{background:var(--rd);animation:blink .5s infinite alternate}
+body.alarm::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;box-shadow:inset 0 0 160px 40px var(--rd);animation:blink .5s infinite alternate}
+#fs{position:fixed;top:12px;right:14px;z-index:200;width:42px;height:42px;padding:0;font-size:20px}
+#ver{position:absolute;right:20px;bottom:20px;color:var(--mu);font-size:14px}
+.modal{position:fixed;inset:0;z-index:150;background:#000b;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .panel{max-width:460px;text-align:center}
+.cr{margin:14px 0;display:flex;flex-direction:column;gap:2px}.cr span{color:var(--mu);font-size:13px;letter-spacing:.2em}.cr b{font-size:18px}
+input[type=range]{width:100%;accent-color:var(--rd);margin:14px 0}
+@keyframes pulse{50%{opacity:.55}}@keyframes blink{from{opacity:.35}to{opacity:1}}
+/* OBJECTIVES / TRAINING */
+#obj .panel{margin:auto;text-align:center;animation:float 4s ease-in-out infinite}
+#obj ol{text-align:left;margin:12px 0 20px 22px}#obj li{margin-bottom:8px}
+@keyframes float{50%{transform:translateY(-6px)}}
+.tbar{width:100%;max-width:860px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.prog{height:8px;background:#000;border:1px solid var(--ln);border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#8d1b17,var(--rd));transition:width .4s}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chip{width:30px;height:30px;border-radius:4px;border:1px solid var(--ln);background:var(--pn);color:var(--mu);font-size:13px}.chip.on{background:var(--rd);color:#fff;border-color:var(--rd)}
+.sec{margin-bottom:14px}.sec h3{color:var(--gd);font-size:18px;border-bottom:1px solid var(--ln);padding-bottom:4px;margin-bottom:8px}
+.fm{background:#0008;border-left:3px solid var(--rd);padding:10px 14px;margin:6px 0;font-family:"Cambria Math","Times New Roman",serif;font-size:calc(var(--fs) + 2px);overflow-x:auto}
+.ex{background:#0005;border:1px dashed var(--ln);border-radius:6px;padding:10px 14px;margin:8px 0}.ex p{margin:3px 0}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;width:100%;max-width:860px;margin:10px 0 20px;flex-wrap:wrap}
+/* BRIEF */
+#brief ul{margin:6px 0 10px 22px}#brief li{margin-bottom:5px}
+/* GAME */
+#game{padding:0;justify-content:space-between;background:radial-gradient(ellipse at 50% 30%,#4a3a2a 0,#1b1612 45%,#0a0a0b 100%)}
+.hud{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 60px 10px 14px;background:#000a;border-bottom:2px solid var(--rd);gap:8px;flex-wrap:wrap}
+#lives{font-size:26px;color:var(--rd);letter-spacing:4px;text-shadow:0 0 8px var(--rd)}
+#mode{font-weight:700;letter-spacing:.1em;padding:4px 12px;border:1px solid var(--ln);border-radius:20px;font-size:14px}
+#mode.shoot{color:var(--gd);border-color:var(--gd)}#mode.dodge{color:var(--rd);border-color:var(--rd);animation:pulse .6s infinite}
+.stage{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:0}
+#cow{width:clamp(110px,24vh,190px);transition:transform 1s,opacity 1s;transform-origin:50% 100%}
+#cow.fall{transform:rotate(88deg) translateY(30px);opacity:.7}
+#cow.hit{animation:hit .5s}
+@keyframes hit{25%{transform:translateX(-12px);filter:brightness(2.5)}60%{transform:translateX(10px)}}
+.ringw{position:relative;width:110px;height:50px;margin-top:-6px}
+.ringw svg{width:110px;height:110px;transform:perspective(200px) rotateX(70deg);transform-origin:50% 0}
+.ringw b{position:absolute;top:50px;width:100%;text-align:center;font-size:14px}
+.ring-bg{fill:none;stroke:#000a;stroke-width:9}.ring-v{fill:none;stroke:var(--rd);stroke-width:9;stroke-linecap:round;stroke-dasharray:282.74;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .9s ease}
+.cross{position:absolute;left:50%;top:38%;width:40px;height:40px;margin:-20px;border:2px solid var(--rd);border-radius:50%;opacity:.55;pointer-events:none}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--rd)}.cross::before{left:50%;top:-8px;bottom:-8px;width:2px}.cross::after{top:50%;left:-8px;right:-8px;height:2px}
+#shot{position:absolute;left:50%;bottom:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(#fff,var(--gd) 50%,transparent 72%);opacity:0;pointer-events:none}
+#shot.go{animation:shot .45s ease-out}#shot.miss{animation:miss .5s ease-out}
+@keyframes shot{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-55vh) scale(.4)}}
+@keyframes miss{0%{opacity:1}100%{opacity:0;transform:translate(160px,-50vh) scale(.4)}}
+.gun{height:70px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}.gun svg{width:90px;height:100px;margin-bottom:-30px}
+#fire{margin:6px 0 12px}#wb{position:absolute;top:18%;left:50%;transform:translateX(-50%);z-index:8;display:none;text-align:center;font-family:Impact,sans-serif;font-size:clamp(26px,7vw,52px);color:var(--rd);text-shadow:0 0 20px var(--rd);animation:pulse .3s infinite;white-space:nowrap}#wb small{display:block;font-size:.35em;color:#fff;font-family:inherit;text-shadow:none}#wb.on{display:block}
+#game.hurt{animation:hurt .6s}#game.dodge{animation:dodge .6s}#game.warnfx::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px var(--rd);animation:blink .3s 4 alternate}
+@keyframes hurt{30%{background:#5a0000;transform:translateX(-8px)}60%{transform:translateX(8px)}}@keyframes dodge{40%{transform:translateX(-60px) scale(.97)}}
+#qp{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;display:none;background:#101215f2;border-top:3px solid var(--gd);padding:14px;z-index:5;box-shadow:0 -10px 40px #000}
+#qp.on{display:block}#qp.dodge{border-color:var(--rd)}
+.qi{max-width:820px;margin:auto}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-weight:700;letter-spacing:.1em;font-size:14px;padding:3px 10px;border-radius:3px;background:var(--gd);color:#000}#qp.dodge .tag{background:var(--rd);color:#fff}
+.dif{color:var(--mu);font-size:13px}.tm{font-size:24px;font-weight:700;font-family:Impact,sans-serif}.tb{height:6px;background:#000;border-radius:3px;overflow:hidden;margin-bottom:10px}.tb i{display:block;height:100%;background:var(--ok);transition:width .25s linear}
+#qt{margin-bottom:10px;font-size:calc(var(--fs) + 2px)}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){#opts{grid-template-columns:1fr}}
+.opt{text-align:left;background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:5px;padding:10px 12px;transition:.15s}.opt:hover:not(:disabled){border-color:var(--gd);background:#33373e}
+.opt.ok{background:#14532d;border-color:var(--ok)}.opt.bad{background:#6b1515;border-color:var(--rd)}
+#fb{margin-top:10px;padding:10px 12px;border-radius:5px;background:#000a;display:none}#fb b{display:block;font-size:18px;margin-bottom:4px}
+#ov{position:absolute;inset:0;z-index:20;background:#000c;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px}#ov.on{display:flex}#ov h1{font-size:clamp(40px,10vw,84px)}#ov p{max-width:560px}
+/* REPORT, REFLECTION, TROPHY */
+table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:7px 10px;border-bottom:1px solid var(--ln)}td:last-child{text-align:right;font-weight:700;color:var(--gd)}
+.note{color:var(--mu);font-size:13px!important;margin:6px 0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+textarea{width:100%;min-height:80px;background:#0009;color:var(--tx);border:1px solid var(--ln);border-radius:5px;padding:8px;font-family:inherit;margin:4px 0 12px}textarea.err{border-color:var(--rd);box-shadow:0 0 8px var(--rd)}
+.trophy{width:min(240px,60vw);margin:10px auto;filter:drop-shadow(0 0 20px #d4af37aa);animation:glow 2.5s infinite alternate}@keyframes glow{to{filter:drop-shadow(0 0 40px #ffd75e)}}
+.center{text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<button id="fs" class="btn" title="Layar penuh" aria-label="Layar penuh">⛶</button>
+
+<div id="menu">
+  <div class="lamp l"></div><div class="lamp r"></div>
+  <div class="title"><small>LABORATORIUM PELUANG</small>GREATEST GAME<br>OF PROBABILITY</div>
+  <div class="mbtns">
+    <button class="btn" id="bStart">START</button>
+    <button class="btn" id="bSet">SETTINGS</button>
+    <button class="btn" id="bCred">CREDITS</button>
+  </div>
+  <div id="ver">Version 1.0</div>
+</div>
+
+<div class="modal" id="mSet"><div class="panel"><h2>SETTINGS</h2><p>Ukuran font teks isi: <b id="fv">16</b> px</p>
+<input type="range" id="fr" min="12" max="24" step="1" value="16"><p class="bt">Contoh teks isi: Peluang adalah ukuran kemungkinan.</p>
+<div class="row"><button class="btn sm" id="fReset">RESET (16 px)</button><button class="btn sm" data-close>TUTUP</button></div></div></div>
+<div class="modal" id="mCred"><div class="panel"><h2 class="gold">CREDITS</h2>
+<div class="cr"><span>MAIN DEVELOPER</span><b>Raindra Axel Suryokusumo (XII.3/29)</b></div>
+<div class="cr"><span>PROGRAMMER</span><b>Claude</b></div>
+<div class="cr"><span>CREATIVE PLANNER</span><b>ChatGPT</b></div>
+<div class="row"><button class="btn sm" data-close>TUTUP</button></div></div></div>
+<div class="modal" id="mConf"><div class="panel"><h2>KIRIM REFLEKSI?</h2><p>Setelah dikirim, jawabanmu tidak dapat diubah.</p>
+<div class="row"><button class="btn sm" id="cNo">BATAL</button><button class="btn sm" id="cYes">YA, KIRIM</button></div></div></div>
+
+<section class="scr" id="obj"><div class="panel">
+<div class="warn center">WARNING!</div><h2 class="center">TUJUAN PEMBELAJARAN</h2>
+<ol>
+<li>Memahami konsep dasar peluang dan penerapannya dalam kehidupan sehari-hari.</li>
+<li>Menghitung faktorial serta memahami penggunaannya dalam perhitungan peluang.</li>
+<li>Memahami dan menerapkan konsep permutasi dan kombinasi.</li>
+<li>Menentukan ruang sampel, titik sampel, dan nilai peluang suatu kejadian.</li>
+<li>Menghitung frekuensi harapan dan memahami peluang komplemen.</li>
+<li>Membedakan kejadian saling lepas, tidak saling lepas, saling bebas, dan kejadian bersyarat.</li></ol>
+<button class="btn" id="bLanjut">LANJUTKAN</button></div></section>
+
+<section class="scr" id="train">
+<div class="tbar"><div class="center"><h2 id="tnav" style="margin:0"></h2></div><div class="prog"><i id="tprog"></i></div><div class="chips" id="chips"></div></div>
+<div class="panel" id="tbody"></div>
+<div class="nav"><button class="btn sm" id="tPrev">◀ SEBELUMNYA</button><span id="tcount" class="bt"></span><button class="btn sm" id="tNext">SELANJUTNYA ▶</button></div>
+</section>
+
+<section class="scr" id="brief"><div class="panel" style="margin:auto">
+<h2 class="center">BRIEFING PERTARUNGAN</h2>
+<p><b class="gold">Tujuan:</b> kalahkan penembak jitu lawan dengan <b>menembak</b> dan <b>menghindari tembakannya</b>. Keduanya dilakukan dengan menjawab soal Peluang.</p>
+<ul>
+<li>Kamu bermain dari sudut pandang orang pertama dan punya <b>3 nyawa</b> (♥). Jika habis, kamu kalah.</li>
+<li>Lawan (koboi kartun) punya <b>100 HP</b>, ditampilkan pada bar melingkar di bawah kakinya.</li>
+<li><b>Menembak:</b> tekan tombol TEMBAK, jawab soal pilihan ganda dalam <b>30 detik</b>. Benar = kena. Salah/waktu habis = meleset. Damage: Mudah 10 HP, Sedang 20 HP, Sulit 30 HP.</li>
+<li><b>Menghindar:</b> lawan menyerang di waktu acak dan muncul peringatan merah. Jawab benar dalam 30 detik untuk menghindar. Salah atau waktu habis = kehilangan 1 nyawa. Menghindar tidak memberi damage pada lawan.</li>
+<li>Ada jeda <b>5 detik</b> antar soal. Soal tidak pernah tumpang tindih; label di layar menunjukkan soal MENEMBAK atau MENGHINDAR.</li></ul>
+<div class="center"><button class="btn" id="bFight">MULAI PERTARUNGAN</button></div></div></section>
+
+<section class="scr" id="game">
+  <div class="hud"><div id="lives"></div><div id="mode"></div><div id="hpt" class="bt"></div></div>
+  <div class="stage"><div class="cross"></div>
+    <div id="cow"><svg viewBox="0 0 160 260"><rect x="55" y="170" width="20" height="58" fill="#3b2a1a"/><rect x="85" y="170" width="20" height="58" fill="#3b2a1a"/><rect x="48" y="224" width="30" height="20" rx="4" fill="#161616"/><rect x="82" y="224" width="30" height="20" rx="4" fill="#161616"/>
+    <rect x="45" y="98" width="70" height="80" rx="10" fill="#7a3b1e"/><rect x="71" y="98" width="18" height="80" fill="#d9d2c3"/><rect x="27" y="104" width="18" height="60" rx="9" fill="#7a3b1e"/><rect x="115" y="104" width="18" height="52" rx="9" fill="#7a3b1e"/>
+    <rect x="124" y="146" width="32" height="11" rx="3" fill="#555"/><circle cx="156" cy="151" r="5" fill="#e5322d"/><circle cx="36" cy="168" r="8" fill="#f1c27d"/><circle cx="124" cy="156" r="8" fill="#f1c27d"/>
+    <circle cx="80" cy="75" r="24" fill="#f1c27d"/><rect x="56" y="92" width="48" height="10" rx="4" fill="#b3261e"/><circle cx="71" cy="70" r="3" fill="#222"/><circle cx="89" cy="70" r="3" fill="#222"/><path d="M64 82q16 12 32 0q-16-5-32 0" fill="#3b2a1a"/>
+    <ellipse cx="80" cy="56" rx="46" ry="9" fill="#5a3a1c"/><rect x="58" y="24" width="44" height="32" rx="9" fill="#5a3a1c"/><rect x="58" y="44" width="44" height="7" fill="#b3261e"/></svg></div>
+    <div class="ringw"><svg viewBox="0 0 110 110"><circle class="ring-bg" cx="55" cy="55" r="45"/><circle class="ring-v" id="ring" cx="55" cy="55" r="45"/></svg><b id="hpl">100 HP</b></div>
+    <div id="shot"></div><div id="wb">⚠ LAWAN MENEMBAK! ⚠<small>Bersiap menghindar…</small></div>
+  </div>
+  <div class="gun"><svg viewBox="0 0 120 120"><polygon points="50,0 70,0 78,80 42,80" fill="#666"/><rect x="36" y="80" width="48" height="40" rx="8" fill="#333"/><circle cx="60" cy="6" r="5" fill="#e5322d"/></svg></div>
+  <button class="btn" id="fire">TEMBAK</button>
+  <div id="qp"><div class="qi">
+    <div class="qh"><span class="tag" id="qtag"></span><span class="dif" id="qdif"></span><span class="tm" id="tmr">30</span></div>
+    <div class="tb"><i id="tbi" style="width:100%"></i></div><p id="qt"></p><div id="opts"></div>
+    <div id="fb"><b id="fbt"></b><p id="fbx"></p><button class="btn sm" id="fbBtn" style="margin-top:8px">LANJUT</button></div></div></div>
+  <div id="ov"></div>
+</section>
+
+<section class="scr" id="report"><div class="panel" style="margin:auto"><h2 class="center gold">HASIL PERMAINAN</h2><div id="rtab"></div>
+<p class="note">Akurasi = soal benar ÷ (soal dijawab + soal timeout) × 100%. Soal timeout dihitung salah pada akurasi dan dilaporkan terpisah.</p>
+<div class="row"><button class="btn" id="bAgain">MAIN LAGI</button><button class="btn" id="bRefl">LANJUT KE REFLEKSI</button></div></div></section>
+
+<section class="scr" id="refl"><div class="panel" style="margin:auto"><h2 class="center">REFLEKSI PEMBELAJARAN</h2><p class="note">Semua pertanyaan wajib diisi.</p><div id="rform"></div>
+<div class="center"><button class="btn" id="bSend">KIRIM REFLEKSI</button></div>
+<div id="rdone" class="center" style="display:none"><h2 class="gold">REFLECTION COMPLETED</h2><p>Terima kasih sudah merefleksikan belajarmu!</p><div class="row"><button class="btn" id="bTrophy">TERIMA PENGHARGAAN</button></div></div></div></section>
+
+<section class="scr" id="troph"><div class="panel center" style="margin:auto"><h2 class="gold" style="font-size:clamp(28px,6vw,46px)">MASTER OF PROBABILITY</h2>
+<svg class="trophy" viewBox="0 0 120 140"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8a6a12"/><stop offset=".4" stop-color="#ffe27a"/><stop offset="1" stop-color="#a47c16"/></linearGradient></defs>
+<path d="M30 10h60v35a30 30 0 0 1-60 0z" fill="url(#g)"/><path d="M30 18H10c0 28 10 38 25 40M90 18h20c0 28-10 38-25 40" fill="none" stroke="url(#g)" stroke-width="7"/>
+<rect x="54" y="72" width="12" height="30" fill="url(#g)"/><rect x="34" y="100" width="52" height="12" rx="3" fill="url(#g)"/><rect x="26" y="112" width="68" height="16" rx="3" fill="#6d5410"/><text x="60" y="48" text-anchor="middle" font-size="26" fill="#6d5410" font-family="serif">P(A)</text></svg>
+<p>Penghargaan diberikan kepada pemain yang berhasil mengalahkan lawan, menyelesaikan tantangan Peluang, dan melakukan refleksi pembelajaran.</p><p class="gold"><b>Selamat! Kamu hebat!</b></p>
+<div class="row"><button class="btn" id="bMenu">KEMBALI KE MENU UTAMA</button></div></div></section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let tms=[],ivs=[],state='MAIN_MENU';
+const tm=(f,ms)=>{const i=setTimeout(f,ms);tms.push(i);return i},iv=(f,ms)=>{const i=setInterval(f,ms);ivs.push(i);return i};
+const clearAll=()=>{tms.forEach(clearTimeout);ivs.forEach(clearInterval);tms=[];ivs=[]};
+const MAP={LEARNING_OBJECTIVES:'obj',TRAINING_ROOM:'train',PREGAME_BRIEFING:'brief',GAMEPLAY:'game',ACCURACY_REPORT:'report',REFLECTION:'refl',TROPHY:'troph'};
+function go(s){clearAll();state=s;$$('.scr').forEach(e=>e.classList.remove('on'));
+ if(s==='MAIN_MENU'){document.body.classList.remove('alarm');$('#menu').classList.remove('open','gone')}else $('#'+MAP[s]).classList.add('on')}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rand=(a,b)=>a+Math.random()*(b-a);
+/* settings */
+function setFs(v){document.documentElement.style.setProperty('--fs',v+'px');$('#fv').textContent=v;$('#fr').value=v;try{localStorage.setItem('ggp_fs',v)}catch(e){}}
+try{const v=localStorage.getItem('ggp_fs');if(v)setFs(+v)}catch(e){}
+$('#fr').oninput=e=>setFs(+e.target.value);$('#fReset').onclick=()=>setFs(16);
+$('#bSet').onclick=()=>$('#mSet').classList.add('on');$('#bCred').onclick=()=>$('#mCred').classList.add('on');
+$$('[data-close]').forEach(b=>b.onclick=()=>$$('.modal').forEach(m=>m.classList.remove('on')));
+$('#fs').onclick=()=>{try{const d=document,e=d.documentElement;if(!d.fullscreenElement){(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{})).call(e)}else{(d.exitFullscreen||d.webkitExitFullscreen||(()=>{})).call(d)}}catch(x){}};
+/* intro */
+$('#bStart').onclick=()=>{document.body.classList.add('alarm');
+ tm(()=>{go('LEARNING_OBJECTIVES');document.body.classList.add('alarm');$('#menu').classList.add('open');
+  tm(()=>{document.body.classList.remove('alarm');$('#menu').classList.add('gone')},1500)},1800)};
+$('#bLanjut').onclick=()=>{go('TRAINING_ROOM');ti=0;renderT()};
+/* training */
+const ex=(q,c,a)=>`<div class="ex"><p><b>Soal:</b> ${q}</p><p><b>Pembahasan:</b> ${c}</p><p><b>Jawab:</b> ${a}</p></div>`;
+const P=[
+['Faktorial',`<p>Faktorial dari bilangan bulat positif <b>n</b> (ditulis n!) adalah hasil kali semua bilangan bulat dari n turun sampai 1. Faktorial menghitung banyak cara menyusun n benda berbeda dalam satu baris, jadi ia menjadi dasar menghitung kemungkinan.</p><p>Nilai <b>0! = 1</b> adalah definisi: hanya ada satu cara "menyusun" nol benda, dan definisi ini menjaga rumus permutasi dan kombinasi tetap berlaku.</p>`,
+`<div class="fm">n! = n × (n−1) × (n−2) × … × 1</div><div class="fm">n! = n × (n−1)!  ;  0! = 1</div>`,
+ex('Hitung 6!/4!.','6!/4! = (6×5×4!)/4! = 6×5 = 30.','30')+ex('Berapa cara menyusun 4 buku berbeda pada satu rak?','Banyak cara = 4! = 4×3×2×1 = 24.','24 cara')],
+['Permutasi dan Kombinasi',`<p><b>Permutasi</b>: memilih r dari n unsur dengan <b>urutan diperhatikan</b> (susunan). Contoh: memilih ketua, sekretaris, bendahara; AB berbeda dengan BA.</p><p><b>Kombinasi</b>: memilih r dari n unsur dengan <b>urutan tidak diperhatikan</b> (pemilihan kelompok). Contoh: memilih 3 wakil sekolah; AB sama dengan BA.</p>`,
+`<div class="fm">P(n,r) = n! / (n−r)!</div><div class="fm">C(n,r) = n! / [r! (n−r)!]</div><div class="fm">P(n,r) = C(n,r) × r!</div>`,
+ex('Dari 5 orang dipilih ketua, sekretaris, dan bendahara. Berapa susunannya?','Urutan penting → P(5,3) = 5!/2! = 5×4×3 = 60.','60')+ex('Dari 5 orang dipilih 3 orang sebagai wakil. Berapa cara memilihnya?','Urutan tidak penting → C(5,3) = 5!/(3!·2!) = 10.','10. Jawabannya lebih kecil karena tiap kelompok 3 orang dapat disusun 3! = 6 cara pada permutasi (10 × 6 = 60).')],
+['Ruang Sampel dan Titik Sampel',`<p><b>Ruang sampel (S)</b> adalah himpunan semua hasil yang mungkin dari suatu percobaan. <b>Titik sampel</b> adalah setiap anggota ruang sampel. Banyaknya titik sampel ditulis n(S).</p><ul><li>Dadu: S = {1,2,3,4,5,6}, n(S) = 6.</li><li>Koin: S = {A,G}; dua koin: {AA,AG,GA,GG}, n(S) = 4.</li><li>Kartu remi: 52 kartu (13 nilai × 4 jenis: ♠ ♥ ♦ ♣), n(S) = 52.</li></ul>`,
+`<div class="fm">n(S) = banyak titik sampel</div><div class="fm">Aturan perkalian: n(S) = n₁ × n₂ × …</div>`,
+ex('Sebuah dadu dan dua koin dilempar bersamaan. Berapa n(S)?','Dadu 6 hasil, tiap koin 2 hasil → 6 × 2 × 2 = 24.','24 titik sampel')],
+['Nilai Peluang',`<p>Peluang mengukur seberapa mungkin suatu kejadian terjadi. <b>n(A)</b> adalah banyak hasil yang diinginkan (anggota kejadian A), dan <b>n(S)</b> adalah banyak seluruh hasil yang mungkin.</p><p>Nilai peluang selalu dari 0 sampai 1. P(A) = 0 berarti mustahil, P(A) = 1 berarti pasti terjadi.</p>`,
+`<div class="fm">P(A) = n(A) / n(S)</div><div class="fm">0 ≤ P(A) ≤ 1</div>`,
+ex('Sebuah dadu dilempar. Berapa peluang muncul mata dadu prima?','A = {2,3,5} → n(A) = 3; n(S) = 6. P(A) = 3/6 = 1/2.','1/2')],
+['Frekuensi Harapan dan Peluang Komplemen',`<p><b>Frekuensi harapan</b> adalah perkiraan berapa kali kejadian A terjadi jika percobaan dilakukan n kali.</p><p><b>Komplemen</b> A (Aᶜ) adalah kejadian A tidak terjadi. Karena A dan Aᶜ mencakup semua kemungkinan, peluangnya berjumlah 1. Komplemen berguna untuk soal "paling sedikit satu".</p>`,
+`<div class="fm">F(A) = P(A) × n</div><div class="fm">P(Aᶜ) = 1 − P(A)</div>`,
+ex('Dadu dilempar 90 kali. Berapa frekuensi harapan muncul mata genap?','P(genap) = 3/6 = 1/2. F = 1/2 × 90 = 45.','45 kali')+ex('Berapa peluang tidak muncul mata 6 pada satu dadu?','P(6) = 1/6 → P(bukan 6) = 1 − 1/6 = 5/6.','5/6')],
+['Kejadian Saling Lepas',`<p>Dua kejadian <b>saling lepas</b> tidak mungkin terjadi bersamaan (tidak punya irisan: A ∩ B = ∅). Contoh: mata dadu genap dan ganjil.</p>`,
+`<div class="fm">P(A ∪ B) = P(A) + P(B)</div>`,
+ex('Satu kartu diambil dari 52 kartu remi. Peluang terambil As atau Raja?','As dan Raja tidak mungkin bersamaan. P = 4/52 + 4/52 = 8/52 = 2/13.','2/13')],
+['Kejadian Tidak Saling Lepas',`<p>Dua kejadian <b>tidak saling lepas</b> dapat terjadi bersamaan (A ∩ B ≠ ∅). Irisan terhitung dua kali bila dijumlahkan, jadi harus dikurangi sekali.</p>`,
+`<div class="fm">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</div>`,
+ex('Dadu dilempar. Peluang muncul mata genap atau lebih dari 3?','A = {2,4,6}, B = {4,5,6}, A ∩ B = {4,6}. P = 3/6 + 3/6 − 2/6 = 4/6 = 2/3.','2/3')],
+['Kejadian Saling Bebas',`<p>Dua kejadian <b>saling bebas</b> jika terjadinya yang satu tidak mempengaruhi peluang yang lain. Contoh: hasil lemparan dadu dan lemparan koin.</p>`,
+`<div class="fm">P(A ∩ B) = P(A) × P(B)</div>`,
+ex('Sebuah dadu dan sebuah koin dilempar. Peluang muncul mata 6 dan angka?','P(6) = 1/6, P(angka) = 1/2. P = 1/6 × 1/2 = 1/12.','1/12')],
+['Kejadian Bersyarat',`<p>Peluang <b>bersyarat</b> P(A|B) adalah peluang A terjadi jika B sudah diketahui terjadi. Ruang sampelnya "mengecil" menjadi B saja.</p>`,
+`<div class="fm">P(A | B) = P(A ∩ B) / P(B),  P(B) &gt; 0</div>`,
+ex('Dadu dilempar. Jika diketahui mata ganjil (B), peluang mata prima (A)?','B = {1,3,5}, A = {2,3,5}, A ∩ B = {3,5}. P(A∩B) = 2/6, P(B) = 3/6. P(A|B) = (2/6)/(3/6) = 2/3.','2/3')]];
+let ti=0;
+function renderT(){const p=P[ti];$('#tnav').textContent=`${ti+1}. ${p[0]}`;$('#tcount').textContent=`Materi ${ti+1} dari ${P.length}`;$('#tprog').style.width=((ti+1)/P.length*100)+'%';
+ $('#tbody').innerHTML=`<div class="sec"><h3>1. Pengertian / Penjelasan</h3>${p[1]}</div><div class="sec"><h3>2. Rumus</h3>${p[2]}</div><div class="sec"><h3>3. Contoh Soal dan Pembahasan</h3>${p[3]}</div>`+(ti==P.length-1?'<div class="center"><button class="btn" id="bEnter">MASUK KE AREA PERMAINAN</button></div>':'');
+ $('#chips').innerHTML=P.map((_,i)=>`<button class="chip ${i==ti?'on':''}" data-i="${i}">${i+1}</button>`).join('');
+ $$('.chip').forEach(c=>c.onclick=()=>{ti=+c.dataset.i;renderT()});
+ $('#tPrev').disabled=ti==0;$('#tNext').disabled=ti==P.length-1;$('#train').scrollTop=0;
+ const b=$('#bEnter');if(b)b.onclick=()=>go('PREGAME_BRIEFING')}
+$('#tPrev').onclick=()=>{ti--;renderT()};$('#tNext').onclick=()=>{ti++;renderT()};
+$('#bFight').onclick=startGame;
+/* question bank: [topik,kesulitan,soal,opsi,indeksJawaban,pembahasan] */
+const TP=['Faktorial','Permutasi & Kombinasi','Ruang Sampel','Nilai Peluang','Frekuensi & Komplemen','Jenis Kejadian'],DL={E:'Mudah',M:'Sedang',H:'Sulit'},DM={E:10,M:20,H:30};
+const Q=[
+[0,'E','Nilai dari 5! adalah …',['24','100','120','720'],2,'5! = 5×4×3×2×1 = 120.'],
+[0,'E','Nilai 0! adalah …',['0','1','10','tidak terdefinisi'],1,'Menurut definisi, 0! = 1.'],
+[0,'E','Hasil dari 6!/4! adalah …',['24','15','720','30'],3,'6!/4! = 6×5 = 30.'],
+[0,'M','Hasil dari 8!/(6!·2!) adalah …',['14','56','28','24'],2,'(8×7)/2 = 28.'],
+[0,'M','Jika n!/(n−2)! = 72, maka n = …',['8','10','9','12'],2,'n(n−1) = 72 → n = 9.'],
+[1,'E','Nilai P(5,2) adalah …',['10','20','25','40'],1,'P(5,2) = 5!/3! = 5×4 = 20.'],
+[1,'E','Nilai C(6,2) adalah …',['30','12','15','36'],2,'C(6,2) = 6!/(2!·4!) = 15.'],
+[1,'M','Dari 6 orang dipilih ketua, sekretaris, dan bendahara. Banyak susunan pengurus yang mungkin adalah …',['20','120','216','720'],1,'Jabatan (urutan) penting → P(6,3) = 6×5×4 = 120.'],
+[1,'M','Dari 8 siswa dipilih 3 siswa untuk mewakili sekolah (tanpa jabatan). Banyak cara memilih adalah …',['24','336','56','512'],2,'Urutan tidak penting → C(8,3) = 56.'],
+[1,'M','Banyak susunan berbeda dari huruf-huruf pada kata "BUKU" adalah …',['24','6','12','16'],2,'4 huruf dengan U berulang 2 kali: 4!/2! = 12.'],
+[1,'H','Dari 5 siswa putra dan 4 siswa putri dipilih 4 orang terdiri dari 2 putra dan 2 putri. Banyak cara memilih adalah …',['126','90','60','30'],2,'C(5,2)×C(4,2) = 10×6 = 60.'],
+[1,'H','Dari 7 orang dibentuk tim beranggota 3 orang. Jika Pak Budi harus selalu ikut, banyak tim yang mungkin adalah …',['35','20','15','30'],2,'Pak Budi pasti masuk; pilih 2 dari 6 orang lain: C(6,2) = 15.'],
+[2,'E','Banyak titik sampel pada pelemparan sebuah dadu adalah …',['2','6','12','36'],1,'S = {1,2,3,4,5,6} → n(S) = 6.'],
+[2,'E','Banyak anggota ruang sampel pada pelemparan dua koin sekaligus adalah …',['2','6','4','8'],2,'S = {AA,AG,GA,GG} → 4.'],
+[2,'E','Banyak titik sampel pada pengambilan satu kartu dari satu set kartu remi adalah …',['13','26','54','52'],3,'Satu set kartu remi berisi 52 kartu.'],
+[2,'M','Banyak anggota ruang sampel pada pelemparan tiga koin sekaligus adalah …',['6','9','8','12'],2,'2×2×2 = 8.'],
+[2,'H','Dari 5 kartu bernomor 1 sampai 5 diambil 2 kartu sekaligus. Banyak titik sampelnya adalah …',['20','10','25','15'],1,'Pengambilan sekaligus (tanpa urutan): C(5,2) = 10.'],
+[3,'E','Peluang muncul mata dadu genap pada pelemparan sebuah dadu adalah …',['1/6','1/3','1/2','2/3'],2,'A = {2,4,6} → 3/6 = 1/2.'],
+[3,'E','Peluang terambilnya kartu As dari satu set kartu remi adalah …',['1/4','1/13','1/52','4/13'],1,'4/52 = 1/13.'],
+[3,'E','Nilai berikut yang TIDAK mungkin menjadi nilai peluang adalah …',['0','0,5','1,2','1'],2,'Peluang harus memenuhi 0 ≤ P ≤ 1; 1,2 lebih dari 1.'],
+[3,'M','Dua dadu dilempar bersamaan. Peluang jumlah kedua mata dadu 8 adalah …',['1/6','1/9','7/36','5/36'],3,'(2,6),(3,5),(4,4),(5,3),(6,2) → 5/36.'],
+[3,'M','Kotak berisi 4 bola merah dan 6 bola biru. Peluang terambil bola merah pada satu kali pengambilan adalah …',['2/5','3/5','1/4','4/6'],0,'4/10 = 2/5.'],
+[3,'H','Kotak berisi 4 bola merah dan 6 bola biru. Diambil 2 bola sekaligus. Peluang keduanya merah adalah …',['4/25','2/15','1/5','3/5'],1,'C(4,2)/C(10,2) = 6/45 = 2/15.'],
+[4,'E','Jika P(A) = 0,3 maka P(Aᶜ) adalah …',['0,3','1,3','0,7','0,03'],2,'1 − 0,3 = 0,7.'],
+[4,'M','Sebuah dadu dilempar 120 kali. Frekuensi harapan muncul mata 6 adalah …',['6','40','60','20'],3,'120 × 1/6 = 20.'],
+[4,'M','Peluang hujan pada suatu hari adalah 0,2. Dalam 30 hari, harapan banyak hari hujan adalah …',['6','10','24','3'],0,'0,2 × 30 = 6.'],
+[4,'H','Tiga koin dilempar bersamaan. Peluang muncul paling sedikit satu angka adalah …',['1/8','3/4','1/2','7/8'],3,'Komplemen: tidak ada angka (GGG) = 1/8, jadi 1 − 1/8 = 7/8.'],
+[4,'H','Dua dadu dilempar 180 kali. Frekuensi harapan jumlah mata dadu 7 adalah …',['36','60','30','15'],2,'P = 6/36 = 1/6 → 180 × 1/6 = 30.'],
+[5,'E','Pasangan kejadian pada pelemparan sebuah dadu yang saling lepas adalah …',['genap dan prima','ganjil dan prima','genap dan kelipatan 3','genap dan ganjil'],3,'Genap {2,4,6} dan ganjil {1,3,5} tidak beririsan.'],
+[5,'M','Peluang muncul mata dadu 2 atau mata dadu 5 pada pelemparan satu dadu adalah …',['1/6','1/2','1/3','1/36'],2,'Saling lepas: 1/6 + 1/6 = 1/3.'],
+[5,'M','Satu kartu diambil dari kartu remi. Peluang terambil As atau Raja adalah …',['1/13','2/13','4/13','1/26'],1,'Saling lepas: 4/52 + 4/52 = 8/52 = 2/13.'],
+[5,'M','Satu kartu diambil dari kartu remi. Peluang terambil As atau kartu Hati adalah …',['17/52','1/2','4/13','3/13'],2,'4/52 + 13/52 − 1/52 = 16/52 = 4/13.'],
+[5,'M','Satu dadu dilempar. Peluang muncul mata genap atau prima adalah …',['1/2','2/3','1','5/6'],3,'Genap {2,4,6}, prima {2,3,5}; gabungan 5 anggota → 5/6.'],
+[5,'H','Diketahui P(A)=0,5; P(B)=0,4; dan P(A∪B)=0,7. Nilai P(A∩B) adalah …',['0,1','0,3','0,2','0,9'],2,'P(A∩B) = 0,5 + 0,4 − 0,7 = 0,2.'],
+[5,'E','Dua koin dilempar. Peluang keduanya muncul angka adalah …',['1/2','1/8','1/4','1/3'],2,'Saling bebas: 1/2 × 1/2 = 1/4.'],
+[5,'M','Sebuah dadu dan sebuah koin dilempar. Peluang muncul mata 6 dan angka adalah …',['1/8','1/12','1/6','2/3'],1,'1/6 × 1/2 = 1/12.'],
+[5,'H','Peluang Andi lulus tes 0,8 dan Budi 0,7 (saling bebas). Peluang paling sedikit satu dari mereka lulus adalah …',['0,56','0,86','1,5','0,94'],3,'1 − (0,2 × 0,3) = 1 − 0,06 = 0,94.'],
+[5,'M','Diketahui P(A∩B) = 0,3 dan P(B) = 0,6. Nilai P(A|B) adalah …',['0,18','0,9','0,5','2'],2,'0,3 / 0,6 = 0,5.'],
+[5,'H','Kotak berisi 5 bola merah dan 3 putih. Dua bola diambil satu per satu tanpa pengembalian. Peluang keduanya merah adalah …',['25/64','5/8','5/14','5/7'],2,'5/8 × 4/7 = 20/56 = 5/14.'],
+[5,'H','Sebuah dadu dilempar. Jika diketahui muncul mata genap, peluang mata yang muncul adalah 6 adalah …',['1/6','1/2','1/3','2/3'],2,'P(6|genap) = (1/6)/(1/2) = 1/3.']];
+/* game */
+let G=null,queue=[];
+const nextQ=()=>{if(!queue.length)queue=shuffle(Q.map((_,i)=>i));return Q[queue.pop()]};
+function startGame(){go('GAMEPLAY');queue=[];const n=Date.now();
+ G={lives:3,hp:100,dmg:0,q:null,locked:false,over:false,start:n,cool:n+5000,attackAt:n+rand(10000,18000),dodges:0,shoots:0,st:{sc:0,sw:0,st:0,dc:0,dw:0,dt:0},opts:[]};
+ $('#cow').className='';$('#ov').className='';$('#qp').className='';$('#ring').style.strokeDashoffset=0;draw();iv(tick,200)}
+function draw(){$('#lives').textContent='♥'.repeat(G.lives)+'♡'.repeat(3-G.lives);$('#ring').style.strokeDashoffset=282.74*(1-G.hp/100);$('#hpl').textContent=G.hp+' HP';$('#hpt').textContent='Lawan: '+G.hp+' / 100 HP'}
+function setMode(m){const e=$('#mode');e.className=m||'';e.textContent=m=='shoot'?'🎯 SOAL MENEMBAK':m=='dodge'?'⚠ SOAL MENGHINDAR':'MENUNGGU…'}
+function tick(){if(!G||G.over)return;const now=Date.now();
+ if(G.q&&G.q.warn)return;
+ if(G.q){const l=Math.max(0,Math.ceil((G.deadline-now)/1000));if(!G.locked){$('#tmr').textContent=l;$('#tbi').style.width=(G.deadline-now)/300+'%';$('#tbi').style.background=l<=10?'var(--rd)':'var(--ok)';if(now>=G.deadline)answer(-1)}return}
+ const w=G.cool-now;if(w>0){$('#fire').disabled=true;$('#fire').textContent='ISI ULANG… '+Math.ceil(w/1000);return}
+ if(now>=G.attackAt){warnAttack();return}
+ $('#fire').disabled=false;$('#fire').textContent='TEMBAK'}
+function warnAttack(){G.q={warn:true,type:'dodge'};$('#fire').disabled=true;setMode('dodge');$('#wb').classList.add('on');fx('warnfx',1500);tm(()=>{$('#wb').classList.remove('on');G.q=null;ask('dodge')},1500)}
+$('#fire').onclick=()=>{const n=Date.now();if(G&&!G.q&&!G.over&&n>=G.cool&&n<G.attackAt)ask('shoot')};
+function ask(type){const q=nextQ();G[type=='dodge'?'dodges':'shoots']++;G.q={q,type};G.locked=false;G.opts=shuffle(q[3].map((t,i)=>({t,c:i==q[4]})));G.deadline=Date.now()+30000;
+ setMode(type);$('#fire').disabled=true;if(type=='dodge')fx('warnfx',1300);
+ const p=$('#qp');p.className='on '+(type=='dodge'?'dodge':'');$('#qtag').textContent=type=='shoot'?'🎯 MENEMBAK':'⚠ MENGHINDAR';
+ $('#qdif').textContent=`${TP[q[0]]} • ${DL[q[1]]}`+(type=='shoot'?` • ${DM[q[1]]} HP`:'');$('#qt').textContent=q[2];$('#tmr').textContent=30;$('#tbi').style.width='100%';
+ $('#opts').innerHTML=G.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCD'[i]}.</b> ${o.t}</button>`).join('');
+ $$('#opts .opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));$('#fb').style.display='none';p.scrollTop=0}
+const fx=(c,ms)=>{const g=$('#game');g.classList.remove(c);void g.offsetWidth;g.classList.add(c);tm(()=>g.classList.remove(c),ms)};
+function answer(i){if(!G.q||G.locked)return;G.locked=true;const {q,type}=G.q,o=G.opts,ok=i>=0&&o[i].c,sh=type=='shoot',k=sh?'s':'d',s=G.st;
+ if(i<0)s[k+'t']++;else s[k+(ok?'c':'w')]++;
+ $$('#opts .opt').forEach((b,j)=>{b.disabled=true;if(o[j].c)b.classList.add('ok');else if(j==i)b.classList.add('bad')});
+ let t,x=q[5];
+ if(ok){if(sh){const d=DM[q[1]];G.hp=Math.max(0,G.hp-d);G.dmg+=d;t=`✔ BENAR! Tembakan mengenai lawan (−${d} HP)`;$('#shot').className='go';fx('x',10);tm(()=>{$('#cow').classList.add('hit');draw()},300);tm(()=>$('#cow').classList.remove('hit'),900)}
+  else{t='✔ BENAR! Kamu berhasil menghindar!';fx('dodge',600)}}
+ else{const r=i<0?'⏱ WAKTU HABIS! ':'✘ SALAH! ';if(sh){t=r+'Tembakan meleset.';$('#shot').className='miss'}else{G.lives--;t=r+'Kamu terkena serangan (−1 nyawa).';fx('hurt',600);draw()}x='Pembahasan: '+x}
+ tm(()=>{$('#shot').className=''},600);
+ $('#fbt').textContent=t;$('#fbx').textContent=ok?'':x;$('#fb').style.display='block';$('#fb').style.color=ok?'var(--ok)':'var(--tx)';
+ const fin=G.hp<=0||G.lives<=0;$('#fbBtn').style.display=fin?'none':'';
+ if(G.hp<=0)tm(()=>end(true),1300);else if(G.lives<=0)tm(()=>end(false),1500);
+ $('#qp').scrollTop=999}
+$('#fbBtn').onclick=()=>{if(G.over)return;const was=G.q.type;G.q=null;G.locked=false;$('#qp').className='';setMode();G.cool=Date.now()+5000;G.attackAt=was=='dodge'?G.cool+rand(10000,22000):(G.dodges==0&&G.shoots>=2?G.cool:Math.max(G.attackAt,G.cool+4000))};
+function end(win){clearAll();G.over=true;G.time=Date.now()-G.start;state=win?'VICTORY':'DEFEAT';$('#qp').className='';$('#fire').disabled=true;
+ if(win)$('#cow').classList.add('fall');
+ tm(()=>{const o=$('#ov');o.className='on';o.innerHTML=win?`<h1 class="gold">VICTORY!</h1><p>Selamat! Kamu berhasil mengalahkan lawan dan membuktikan kemampuanmu dalam memahami materi Peluang!</p><button class="btn" id="bRes">LIHAT HASIL</button>`:`<h1 class="warn">GAME OVER</h1><p>Sayang sekali! Kamu kehabisan kesempatan. Pelajari kembali materi Peluang dan coba lagi!</p><button class="btn" id="bRes">ULANGI PERMAINAN</button>`;
+  $('#bRes').onclick=win?report:startGame},win?1500:300)}
+/* report */
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'0%';
+function report(){go('ACCURACY_REPORT');const s=G.st,sa=s.sc+s.sw,da=s.dc+s.dw,sp=sa+s.st,dp=da+s.dt,ans=sa+da,to=s.st+s.dt,cor=s.sc+s.dc,tot=ans+to,sec=Math.round(G.time/1000);
+ const R=[['Total soal dijawab',ans],['Total jawaban benar',cor],['Total jawaban salah',s.sw+s.dw],['Soal tidak terjawab (timeout)',to],['Soal menembak dijawab benar',`${s.sc} / ${sp}`],['Soal menghindar dijawab benar',`${s.dc} / ${dp}`],['Total damage ke lawan',G.dmg+' HP'],['Nyawa tersisa',G.lives+' / 3'],['Akurasi menembak',pct(s.sc,sp)],['Akurasi menghindar',pct(s.dc,dp)],['Akurasi keseluruhan',pct(cor,tot)],['Total waktu bermain',`${Math.floor(sec/60)} menit ${sec%60} detik`]];
+ $('#rtab').innerHTML='<table>'+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>'}
+$('#bAgain').onclick=startGame;$('#bRefl').onclick=()=>{go('REFLECTION');buildR()};
+/* reflection */
+const RQ=['Apa materi Peluang yang paling mudah kamu pahami?','Materi apa yang menurutmu paling sulit?','Apakah Training Room membantumu memahami materi sebelum bermain?','Bagaimana pengalamanmu saat menjawab soal dalam batas waktu 30 detik?','Apa hal baru yang kamu pelajari dari permainan ini?','Apa yang akan kamu lakukan untuk meningkatkan pemahamanmu tentang Peluang?'];
+function buildR(){$('#rform').innerHTML=RQ.map((q,i)=>`<label for="r${i}"><b>${i+1}. ${q}</b></label><textarea id="r${i}"></textarea>`).join('');$('#rform').style.display='';$('#bSend').parentElement.style.display='';$('#rdone').style.display='none'}
+$('#bSend').onclick=()=>{let bad=0;RQ.forEach((_,i)=>{const e=$('#r'+i),v=!e.value.trim();e.classList.toggle('err',v);bad+=v});
+ if(bad){alert('Semua pertanyaan refleksi wajib diisi.');return}$('#mConf').classList.add('on')};
+$('#cNo').onclick=()=>$('#mConf').classList.remove('on');
+$('#cYes').onclick=()=>{$('#mConf').classList.remove('on');window.reflection=RQ.map((q,i)=>({q,a:$('#r'+i).value.trim()}));$('#rform').style.display='none';$('#bSend').parentElement.style.display='none';$('#rdone').style.display='block'};
+$('#bTrophy').onclick=()=>go('TROPHY');
+$('#bMenu').onclick=()=>{G=null;window.reflection=null;go('MAIN_MENU')};
+go('MAIN_MENU');
+</script>
+</body>
+</html>
